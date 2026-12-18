@@ -57,6 +57,8 @@ class QuadcopterEnv(gym.Env):
         target_pos=(0.0, 0.0, 2.0),
         angle_limit_deg=60.0,
         pos_limit=10.0,
+        crash_penalty=200.0,
+        max_torque=0.1,
     ):
         super().__init__()
         self.m = mass
@@ -67,6 +69,8 @@ class QuadcopterEnv(gym.Env):
         self.target_pos = np.array(target_pos, dtype=np.float64)
         self.angle_limit = np.deg2rad(angle_limit_deg)
         self.pos_limit = pos_limit
+        self.crash_penalty = float(crash_penalty)
+        self.max_torque = float(max_torque)
 
         # тяга на висении -- точка отсчёта для нормировки действия и штрафа
         self.hover_thrust = self.m * self.g
@@ -81,8 +85,8 @@ class QuadcopterEnv(gym.Env):
         self.observation_space = spaces.Box(-high_obs, high_obs, dtype=np.float64)
 
         self.action_space = spaces.Box(
-            low=np.array([0.0, -0.5, -0.5, -0.5], dtype=np.float64),
-            high=np.array([2 * self.hover_thrust, 0.5, 0.5, 0.5], dtype=np.float64),
+            low=np.array([0.0, -max_torque, -max_torque, -max_torque], dtype=np.float64),
+            high=np.array([2 * self.hover_thrust, max_torque, max_torque, max_torque], dtype=np.float64),
             dtype=np.float64,
         )
 
@@ -163,12 +167,20 @@ class QuadcopterEnv(gym.Env):
         pos = np.array([p_n, p_e, h])
 
         pos_cost = np.sum((pos - self.target_pos) ** 2)
-        ang_cost = phi ** 2 + theta ** 2
+        yaw_error = np.arctan2(np.sin(psi), np.cos(psi))
+        ang_cost = phi ** 2 + theta ** 2 + 0.25 * yaw_error ** 2
+        vel_cost = u ** 2 + v ** 2 + w ** 2
         rate_cost = p ** 2 + q ** 2 + r ** 2
         ctrl_err = (action - np.array([self.hover_thrust, 0, 0, 0])) / self.action_space.high
         ctrl_cost = np.sum(ctrl_err ** 2)
 
-        reward = -(1.0 * pos_cost + 0.5 * ang_cost + 0.05 * rate_cost + 0.1 * ctrl_cost)
+        reward = 1.0 - (
+            1.0 * pos_cost
+            + 0.5 * ang_cost
+            + 0.1 * vel_cost
+            + 0.05 * rate_cost
+            + 0.1 * ctrl_cost
+        )
 
         crashed = (
             h < 0.0
@@ -177,7 +189,7 @@ class QuadcopterEnv(gym.Env):
             or np.any(np.abs(pos) > self.pos_limit)
         )
         if crashed:
-            reward -= 50.0
+            reward -= self.crash_penalty
 
         return reward, crashed
 
