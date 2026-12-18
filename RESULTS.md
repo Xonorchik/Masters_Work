@@ -17,9 +17,12 @@
 | 20000–20019 | PPO | 20/20 (100%) | 0.082 м | 479.96 |
 | 30000–30019 | Постоянная тяга `F=mg` | 7/20 (35%) | 0.584 м | 323.72 |
 | 30000–30019 | PPO, отложенная проверка | 20/20 (100%) | 0.082 м | 479.85 |
+| 40000–40019 | Постоянная тяга `F=mg` | 11/20 (55%) | 0.481 м | 338.44 |
+| 40000–40019 | PPO, отложенная проверка | 20/20 (100%) | 0.082 м | 478.33 |
 
-В совокупности PPO прошёл критерий в 40 из 40 эпизодов на двух наборах seed;
-базовое управление с постоянной тягой — в 18 из 40. Это предварительный
+В совокупности PPO прошёл критерий в 60 из 60 эпизодов на трёх наборах seed;
+базовое управление с постоянной тягой — в 29 из 60. Средняя конечная ошибка PPO
+на трёх наборах — около 0.082 м. Это предварительный
 результат для одной упрощённой оси управления, одного seed обучения и идеальной
 модели. Он не доказывает устойчивость в полном полёте и требует повторения с
 несколькими seed обучения.
@@ -53,6 +56,8 @@ PD показывает, что модель управляема. PPO на вы
 python train_ppo.py --task altitude --timesteps 100000 --seed 7
 python evaluate_ppo.py --checkpoint outputs/altitude/quadcopter_ppo.pt --episodes 20 --seed 30000 --output outputs/altitude/evaluation_holdout.json
 python evaluate_baselines.py --task altitude --episodes 20 --seed 30000 --output outputs/altitude/baselines_holdout.json
+python evaluate_ppo.py --checkpoint outputs/altitude/quadcopter_ppo.pt --episodes 20 --seed 40000 --output outputs/altitude/evaluation_holdout_2.json
+python evaluate_baselines.py --task altitude --episodes 20 --seed 40000 --output outputs/altitude/baselines_holdout_2.json
 python evaluate_baselines.py --task full_state --episodes 20 --seed 20000 --output outputs/full_state/baselines.json
 ```
 
