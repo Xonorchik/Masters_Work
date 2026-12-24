@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="450.0" y="24" text-anchor="middle" font-family="sans-serif" font-size="18">PPO: средняя награда завершённых эпизодов</text>
+<line x1="82" y1="38.0" x2="872" y2="38.0" stroke="#d8dee9"/><text x="72" y="43.0" text-anchor="end" font-size="13">478.0</text><line x1="82" y1="140.5" x2="872" y2="140.5" stroke="#d8dee9"/><text x="72" y="145.5" text-anchor="end" font-size="13">460.4</text><line x1="82" y1="243.0" x2="872" y2="243.0" stroke="#d8dee9"/><text x="72" y="248.0" text-anchor="end" font-size="13">442.9</text><line x1="82" y1="345.5" x2="872" y2="345.5" stroke="#d8dee9"/><text x="72" y="350.5" text-anchor="end" font-size="13">425.3</text><line x1="82" y1="448.0" x2="872" y2="448.0" stroke="#d8dee9"/><text x="72" y="453.0" text-anchor="end" font-size="13">407.8</text>
+<polyline points="82.0,203.3 98.5,99.3 115.0,98.6 131.6,84.8 148.1,81.9 164.6,85.3 181.1,84.2 197.6,79.4 214.1,72.5 230.7,66.3 247.2,68.7 263.7,73.1 280.2,100.4 296.7,114.4 313.2,128.7 329.8,135.4 346.3,155.1 362.8,168.6 379.3,204.2 395.8,225.0 412.3,250.7 428.9,274.2 445.4,311.6 461.9,363.1 478.4,380.9 494.9,391.9 511.5,389.5 528.0,367.1 544.5,374.3 561.0,367.5 577.5,371.7 594.0,366.3 610.6,362.3 627.1,341.1 643.6,355.2 660.1,368.2 676.6,400.0 693.1,388.1 709.7,355.5 726.2,362.5 742.7,353.7 759.2,369.0 775.7,360.2 792.3,375.2 808.8,406.7 825.3,419.7 841.8,407.4 858.3,412.1 872.0,388.1" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<text x="450.0" y="502" text-anchor="middle" font-family="sans-serif" font-size="14">Шаги обучения</text>
+<text transform="translate(20 260.0) rotate(-90)" text-anchor="middle" font-family="sans-serif" font-size="14">Вознаграждение за эпизод</text>
+<text x="82" y="472" font-family="sans-serif" font-size="12">1024</text>
+<text x="872" y="472" text-anchor="end" font-family="sans-serif" font-size="12">50000</text>
+</svg>

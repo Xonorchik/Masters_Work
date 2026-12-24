@@ -9,6 +9,40 @@ from gymnasium import spaces
 from quadcopter_env import QuadcopterEnv
 
 
+class CurriculumQuadcopterEnv(QuadcopterEnv):
+    """Full-action task with progressively broader reset states for PPO."""
+
+    task_name = "full_state_curriculum"
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.curriculum_level = 0
+
+    def set_curriculum_level(self, level: int) -> None:
+        self.curriculum_level = int(np.clip(level, 0, 2))
+
+    def reset(self, seed=None, options=None):
+        super().reset(seed=seed, options=options)
+        ranges = (
+            (0.10, 0.10, 0.05, 0.05, 0.10, 0.05),
+            (0.50, 0.50, 0.15, 0.30, 0.50, 0.20),
+            (1.00, 1.00, 0.35, np.pi, 1.00, 0.50),
+        )[self.curriculum_level]
+        position_xy, height, tilt, yaw, speed, rate = ranges
+        state = np.zeros(12, dtype=np.float64)
+        state[0] = self.np_random.uniform(-position_xy, position_xy)
+        state[1] = self.np_random.uniform(-position_xy, position_xy)
+        state[2] = self.target_pos[2] + self.np_random.uniform(-height, height)
+        state[3] = self.np_random.uniform(-tilt, tilt)
+        state[4] = self.np_random.uniform(-tilt, tilt)
+        state[5] = self.np_random.uniform(-yaw, yaw)
+        state[6:9] = self.np_random.uniform(-speed, speed, size=3)
+        state[9:12] = self.np_random.uniform(-rate, rate, size=3)
+        self.state = state
+        self._step_count = 0
+        return self._get_obs(), {}
+
+
 class AltitudeControlEnv(gym.Env):
     """Vertical-axis task with a 12-state observation and thrust-only action.
 

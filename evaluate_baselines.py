@@ -11,18 +11,31 @@ import numpy as np
 from controller_baselines import PositionPDController
 from quadcopter_env import QuadcopterEnv
 from rl_utils import evaluate_policy
-from tasks import AltitudeControlEnv
+from tasks import AltitudeControlEnv, CurriculumQuadcopterEnv
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--episodes", type=int, default=20)
     parser.add_argument("--seed", type=int, default=20_000)
-    parser.add_argument("--task", choices=("altitude", "full_state"), default="full_state")
+    parser.add_argument(
+        "--task",
+        choices=("altitude", "full_state", "full_state_curriculum"),
+        default="full_state",
+    )
+    parser.add_argument("--curriculum-level", type=int, choices=(0, 1, 2), default=1)
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
 
-    env_factory = AltitudeControlEnv if args.task == "altitude" else QuadcopterEnv
+    if args.task == "altitude":
+        env_factory = AltitudeControlEnv
+    elif args.task == "full_state_curriculum":
+        def env_factory():
+            env = CurriculumQuadcopterEnv()
+            env.set_curriculum_level(args.curriculum_level)
+            return env
+    else:
+        env_factory = QuadcopterEnv
     env = env_factory()
     hover_action = (
         np.array([env.hover_thrust], dtype=np.float32)
@@ -36,7 +49,7 @@ def main():
         seed_start=args.seed,
     )
     pd_result = None
-    if args.task == "full_state":
+    if args.task != "altitude":
         pd_controller = PositionPDController(env)
         pd_result = evaluate_policy(
             env_factory,
@@ -47,6 +60,9 @@ def main():
     report = {
         "task": args.task,
         "seed_start": args.seed,
+        "curriculum_level": (
+            args.curriculum_level if args.task == "full_state_curriculum" else None
+        ),
         "success_definition": (
             "reaches the 500-step limit; final position error < 0.5 m, linear speed norm < 0.5 m/s, "
             "and Euler-angle norm < 0.25 rad"
